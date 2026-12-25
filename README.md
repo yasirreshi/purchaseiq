@@ -14,6 +14,40 @@
 
 How it works inside, with diagrams: **[ARCHITECTURE.md](ARCHITECTURE.md)**
 
+## Which tools the agent used
+
+Each example is a real run with Gemini (`gemini-3.5-flash-lite`) on 23 December 2026. The logs are what **Copy log** gives you, without changes.
+
+| Example | LLM queries | Tool calls | Tools used | Result |
+|---|---|---|---|---|
+| **[1. A dishonest shop](logs/1-demo-shop.md)**<br/>"Should I buy this?", then "What would the EMI on this page really cost me?" in our [demo shop](demo) | 7 + 2 | 12 + 1 | `read_product`, `search_store`, `check_retailer`, `test_deal`, `read_reviews`, `rank_options`, `calculate_cost` | **Buy elsewhere:** Amazon is ₹1,699 cheaper. The countdown restarts and the MRP is inflated. The EMI costs ₹3,789 extra, 26.9% a year |
+| **[2. Headphones on Flipkart](logs/2-flipkart-page.md)**<br/>"Should I buy this?" | 8 | 13 | `read_product`, `search_store`, `read_reviews`, `check_retailer`, `test_deal`, `calculate_cost`, `rank_options` | **Buy elsewhere:** Amazon is ₹2,639 cheaper. The "26% off" is 10% more than other listings cost |
+| **[3. Find the best](logs/3-find-the-best.md)**<br/>"Find me the best noise cancelling headphones under ₹20,000, and tell me where to buy them." | 11 | 16 | `search_store`, `read_reviews`, `check_retailer`, `rank_options` | **Buy:** of three models in four stores, the JBL Tune 770NC, ₹5,499 at Amazon. See the note below |
+| **[4. Without tools](logs/4-no-tools.md)**<br/>"Should I buy this? Compare other stores and tell me if the deal is real." | 1 | 0 | none | The LLM cannot see the page. It asks for the name or a link |
+| **[5. Watch a price](logs/5-track-the-price.md)**<br/>"Tell me when this drops to ₹24,000." | 3 | 2 | `read_product`, `track_price` | The price is checked every 6 hours, from ₹25,989 |
+| **[6. The same trousers](logs/6-same-trousers.md)**<br/>"Should I buy this?" for a size 32 on Nykaa Fashion | 6 | 11 | `read_product`, `find_same_item`, `read_reviews`, `check_retailer`, `test_deal`, `rank_options` | **Buy elsewhere:** the same article is ₹185 cheaper on Flipkart, and in stock in size 32 |
+| **[7. The run in the video](logs/7-headphones-with-follow-ups.md)** ([watch it](https://youtu.be/XD2v8fPRAsE))<br/>"Should I buy this?", then "What would the EMI of ₹1,013 for 24 months at Vijay Sales really cost?" and "Tell me when it drops to ₹22,000 at Amazon." | 6 + 2 + 2 | 11 + 1 + 1 | `read_product`, `search_store`, `read_reviews`, `test_deal`, `check_retailer`, `rank_options`, `calculate_cost`, `track_price` | **Buy elsewhere:** Amazon is ₹2,639 cheaper. The EMI costs ₹1,322 extra, 5.4% a year. The price is watched |
+
+**About log 3:** Gemini ranked these models with the priority "balanced", although the user asked for the best. So the price counted a lot, and the cheapest model won. We changed the code after this run: the word "best" now always sets the priority "quality". With the same data, the Sony WH-CH720N would now rank first. The other logs are not affected.
+
+**Changes since the logs:** A few small code changes came after the first runs, for example a higher limit of queries. These came after all of them:
+
+- The matcher knows more look-alikes, and `search_store` tells the LLM when it shortened a model name.
+- The card says "stores agree" instead of "confirmed" for the MRP and the warranty.
+- A seller without a name loses points.
+
+We decided the logged runs again with the new rules. The verdicts, the recommended stores and the close calls are the same, and only the scores of sellers without a name are 5 points lower.
+
+### The reasoning chain
+
+The panel shows every step while the agent works: what it wants to find out, each tool call, and each result. Here `rank_options` answers "Not final yet", because four sellers were not checked. In the next query, the agent corrects its plan and checks them:
+
+<img src="docs/reasoning.png" width="526" alt="The side panel. The result of rank_options says: Not final yet, four sellers could rank first, but the seller was not checked. Below it: query 4 sends 7 messages to the LLM. The agent says that it is checking the retailers, and calls check_retailer for the listing vijaysales-1.">
+
+*From the [video](https://youtu.be/XD2v8fPRAsE) and [log 7](logs/7-headphones-with-follow-ups.md#llm-response-3).*
+
+If a tool cannot do its job, its error tells the LLM what to try next. In [log 3](logs/3-find-the-best.md#llm-response-2), one search found nothing: "Tata CLiQ showed no results for "Sony ULT Wear WH-ULT900N". Try a shorter query, or go on with the other stores."
+
 ## How the agent works
 
 An LLM alone cannot see your page, does not know today's prices, and cannot find out if a countdown is fake. Here it works in a loop with nine tools, until there is enough evidence for a decision. The picture follows one question from start to end. It says what happens at each step, which file does it, and what happened in a real run:
@@ -33,22 +67,6 @@ What makes it an agent, and where you can see it in the recorded runs:
 | **5** | It checks itself | An answer with an unknown amount, another verdict or praise without a source goes back to the LLM | [Log 1, response 6](logs/1-demo-shop.md#llm-response-6): "established seller" is refused |
 | **6** | It knows its limits | The verdict comes from code. If the evidence is too thin, it says INSUFFICIENT EVIDENCE. You decide, and it can never buy | [Log 2, response 3](logs/2-flipkart-page.md#llm-response-3): the sellers were not checked yet, so there is no verdict |
 | **7** | It works on after the chat | It watches a price in the background and alerts you | [Log 7, last question](logs/7-headphones-with-follow-ups.md#user-tell-me-when-it-drops-to-22000-at-amazon) |
-
-## Which tools the agent used
-
-Each example is a real run with Gemini (`gemini-3.5-flash-lite`) on 23 December 2026. The logs are what **Copy log** gives you, without changes. A few small code changes came after the first runs, for example a higher limit of queries. Three came after all of them: the matcher knows more look-alikes, and `search_store` tells the LLM when it shortened a model name; the card says "stores agree" instead of "confirmed" for the MRP and the warranty, and a seller without a name loses points. We decided the logged runs again with the new rules. The verdicts, the recommended stores and the close calls are the same, and only the scores of sellers without a name are 5 points lower.
-
-| Example | LLM queries | Tool calls | Tools used | Result |
-|---|---|---|---|---|
-| **[1. A dishonest shop](logs/1-demo-shop.md)**<br/>"Should I buy this?", then "What would the EMI on this page really cost me?" in our [demo shop](demo) | 7 + 2 | 12 + 1 | `read_product`, `search_store`, `check_retailer`, `test_deal`, `read_reviews`, `rank_options`, `calculate_cost` | **Buy elsewhere:** Amazon is ₹1,699 cheaper. The countdown restarts and the MRP is inflated. The EMI costs ₹3,789 extra, 26.9% a year |
-| **[2. Headphones on Flipkart](logs/2-flipkart-page.md)**<br/>"Should I buy this?" | 8 | 13 | `read_product`, `search_store`, `read_reviews`, `check_retailer`, `test_deal`, `calculate_cost`, `rank_options` | **Buy elsewhere:** Amazon is ₹2,639 cheaper. The "26% off" is 10% more than other listings cost |
-| **[3. Find the best](logs/3-find-the-best.md)**<br/>"Find me the best noise cancelling headphones under ₹20,000, and tell me where to buy them." | 11 | 16 | `search_store`, `read_reviews`, `check_retailer`, `rank_options` | **Buy:** of three models in four stores, the JBL Tune 770NC, ₹5,499 at Amazon. See the note below |
-| **[4. Without tools](logs/4-no-tools.md)**<br/>"Should I buy this? Compare other stores and tell me if the deal is real." | 1 | 0 | none | The LLM cannot see the page. It asks for the name or a link |
-| **[5. Watch a price](logs/5-track-the-price.md)**<br/>"Tell me when this drops to ₹24,000." | 3 | 2 | `read_product`, `track_price` | The price is checked every 6 hours, from ₹25,989 |
-| **[6. The same trousers](logs/6-same-trousers.md)**<br/>"Should I buy this?" for a size 32 on Nykaa Fashion | 6 | 11 | `read_product`, `find_same_item`, `read_reviews`, `check_retailer`, `test_deal`, `rank_options` | **Buy elsewhere:** the same article is ₹185 cheaper on Flipkart, and in stock in size 32 |
-| **[7. The run in the video](logs/7-headphones-with-follow-ups.md)** ([watch it](https://youtu.be/XD2v8fPRAsE))<br/>"Should I buy this?", then "What would the EMI of ₹1,013 for 24 months at Vijay Sales really cost?" and "Tell me when it drops to ₹22,000 at Amazon." | 6 + 2 + 2 | 11 + 1 + 1 | `read_product`, `search_store`, `read_reviews`, `test_deal`, `check_retailer`, `rank_options`, `calculate_cost`, `track_price` | **Buy elsewhere:** Amazon is ₹2,639 cheaper. The EMI costs ₹1,322 extra, 5.4% a year. The price is watched |
-
-**About log 3:** Gemini ranked these models with the priority "balanced", although the user asked for the best. So the price counted a lot, and the cheapest model won. We changed the code after this run: the word "best" now always sets the priority "quality". With the same data, the Sony WH-CH720N would now rank first. The other logs are not affected.
 
 Where to look next:
 
