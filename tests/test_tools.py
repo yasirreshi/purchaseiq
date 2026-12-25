@@ -214,6 +214,8 @@ def test_offers_for_other_products_on_the_page_are_left_out():
     page = {"url": "https://www.amazon.in/dp/B6", "title": "Sony WH-1000XM5 Headphones", "price": 23499}
     offers = ["You pay ₹6,199.00 with coupon", "Get this for only ₹21,599", "Upto ₹2,000.00 discount on select Credit Cards", "EMI starts at ₹826"]
     assert for_user({**page, "offers": offers}, context())["offers"] == offers[1:]
+    offers = ["You pay ₹34,989.00 with coupon", "Pay ₹24,900 in 12 EMIs", "Pay ₹22,000 • No Cost EMI", "₹1,300 off"]  # an EMI plan can cost more than the price, a coupon cannot
+    assert for_user({**page, "offers": offers}, context())["offers"] == offers[1:]
 
 
 async def test_an_old_price_is_read_again_before_the_decision():

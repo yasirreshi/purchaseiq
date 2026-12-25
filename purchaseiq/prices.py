@@ -11,7 +11,7 @@ from .match import find_in, rx
 from .money import exact_round, rupees
 
 KINDS = {
-    "EMI": rx(r"\bemi\b|₹\s*[\d,]+ x \d+|/mo(nth)?\b"),
+    "EMI": rx(r"\bemis?\b|₹\s*[\d,]+ x \d+|/mo(nth)?\b"),
     "exchange": rx(r"exchange"),
     "cashback": rx(r"cashback"),
     "coupon": rx(r"coupon|use code|promo"),
@@ -36,9 +36,12 @@ def read_offer(text: str, price: float = 0) -> dict:
 
 
 def of_another_product(text: str, price: float) -> bool:
-    """"You pay ₹6,199 with coupon" next to headphones for ₹23,499: the price of something else that the page advertises."""
-    amount = AMOUNT.search(text)
-    return bool(amount and FINAL.search(text[:amount.start()]) and float(amount[2].replace(",", "")) < price / 2)
+    """"You pay ₹6,199 with coupon" or "You pay ₹34,989 with coupon" next to headphones for ₹23,499: the price of something else that the page advertises."""
+    found = AMOUNT.search(text)
+    if not found or not FINAL.search(text[:found.start()]):
+        return False
+    amount = float(found[2].replace(",", ""))
+    return amount < price / 2 or (amount > price and not KINDS["EMI"].search(text))  # only paying in parts can cost more than the price
 
 
 def offers_of(l) -> list[dict]:

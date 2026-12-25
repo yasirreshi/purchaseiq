@@ -341,7 +341,7 @@ The cheapest offer is no help if the product is bad. [quality.py](purchaseiq/qua
 
 <img src="docs/product.png" width="377" alt="The sections What Flipkart claims and The product: key facts such as battery life, each with the stores that state it.">
 
-- **Facts are compared between stores.** In this example the stores disagree about the battery life, and the card says so. The picture is older than the wording "stores agree", so it still shows "confirmed" for the MRP and the warranty.
+- **Facts are compared between stores.** In this example the stores disagree about the battery life, and the card says so.
 - **Reviews are sorted by topic:** what buyers praise, what they criticise, and how many report a failure.
 - **A better product is suggested** if another compared product scores at least 5 points higher in rating and price together.
 - **There is no quality score of our own.** Nothing was tested by PurchaseIQ, so facts stay "stated by the stores" and opinions stay "written by buyers".

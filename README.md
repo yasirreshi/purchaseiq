@@ -6,7 +6,7 @@
 
 <img src="docs/card.png" width="390" alt="The decision card: BUY ELSEWHERE. Amazon is 2,639 rupees cheaper than this page. 23,499 rupees at Amazon. Evidence: 7 of 7 checks, medium confidence.">
 
-*The result of a real run with Gemini on live store pages, on 23 December 2026: [log 2](logs/2-flipkart-page.md). The current version says "agreed by stores" where this picture says "2 confirmed".*
+*The result of a real run with Gemini on live store pages, on 25 December 2026: [log 8](logs/8-headphones-again.md).*
 
 - **Python thinks.** The agent loop, the nine tools, all calculations and the decision are Python.
 - **A small Chrome extension is its eyes and hands.** It shows the side panel and reads store pages in your own browser.
@@ -16,7 +16,7 @@ How it works inside, with diagrams: **[ARCHITECTURE.md](ARCHITECTURE.md)**
 
 ## Which tools the agent used
 
-Each example is a real run with Gemini (`gemini-3.5-flash-lite`) on 23 December 2026. The logs are what **Copy log** gives you, without changes.
+Each example is a real run with Gemini (`gemini-3.5-flash-lite`): logs 1 to 7 on 23 December 2026, and log 8 on 25 December. The logs are what **Copy log** gives you, without changes.
 
 | Example | LLM queries | Tool calls | Tools used | Result |
 |---|---|---|---|---|
@@ -27,16 +27,19 @@ Each example is a real run with Gemini (`gemini-3.5-flash-lite`) on 23 December 
 | **[5. Watch a price](logs/5-track-the-price.md)**<br/>"Tell me when this drops to ₹24,000." | 3 | 2 | `read_product`, `track_price` | The price is checked every 6 hours, from ₹25,989 |
 | **[6. The same trousers](logs/6-same-trousers.md)**<br/>"Should I buy this?" for a size 32 on Nykaa Fashion | 6 | 11 | `read_product`, `find_same_item`, `read_reviews`, `check_retailer`, `test_deal`, `rank_options` | **Buy elsewhere:** the same article is ₹185 cheaper on Flipkart, and in stock in size 32 |
 | **[7. The run in the video](logs/7-headphones-with-follow-ups.md)** ([watch it](https://youtu.be/XD2v8fPRAsE))<br/>"Should I buy this?", then "What would the EMI of ₹1,013 for 24 months at Vijay Sales really cost?" and "Tell me when it drops to ₹22,000 at Amazon." | 6 + 2 + 2 | 11 + 1 + 1 | `read_product`, `search_store`, `read_reviews`, `test_deal`, `check_retailer`, `rank_options`, `calculate_cost`, `track_price` | **Buy elsewhere:** Amazon is ₹2,639 cheaper. The EMI costs ₹1,322 extra, 5.4% a year. The price is watched |
+| **[8. The same headphones, two days later](logs/8-headphones-again.md)**<br/>"Should I buy this?" | 6 | 11 | `read_product`, `search_store`, `read_reviews`, `check_retailer`, `test_deal`, `rank_options` | **Buy elsewhere:** the same decision as in logs 2 and 7. Amazon is ₹2,639 cheaper |
 
 **About log 3:** Gemini ranked these models with the priority "balanced", although the user asked for the best. So the price counted a lot, and the cheapest model won. We changed the code after this run: the word "best" now always sets the priority "quality". With the same data, the Sony WH-CH720N would now rank first. The other logs are not affected.
 
-**Changes since the logs:** A few small code changes came after the first runs, for example a higher limit of queries. These came after all of them:
+**Changes since the logs:** A few small code changes came after the first runs, for example a higher limit of queries. These came after logs 1 to 7:
 
 - The matcher knows more look-alikes, and `search_store` tells the LLM when it shortened a model name.
 - The card says "stores agree" instead of "confirmed" for the MRP and the warranty.
 - A seller without a name loses points.
 
-We decided the logged runs again with the new rules. The verdicts, the recommended stores and the close calls are the same, and only the scores of sellers without a name are 5 points lower.
+We decided these seven runs again with the new rules. The verdicts, the recommended stores and the close calls are the same, and only the scores of sellers without a name are 5 points lower. Log 8 was recorded with the new rules.
+
+One fix came after log 8. Under "Not counted", the card listed a coupon price that was higher than the price of the headphones, so it belonged to another product on the page. Such lines are now left out. This did not affect the price or the decision.
 
 ### The reasoning chain
 
