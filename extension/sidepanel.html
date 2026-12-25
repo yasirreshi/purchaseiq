@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PurchaseIQ</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <h1>PurchaseIQ</h1>
+      <button id="copy" type="button" disabled>Copy log</button>
+      <button id="reset" type="button">New chat</button>
+    </header>
+
+    <details id="settings">
+      <summary>Settings</summary>
+      <p id="server"></p>
+      <div class="row">
+        <label>Budget in ₹ <input id="budget" type="number" min="1" step="1" placeholder="No limit" /></label>
+        <label>What matters most
+          <select id="priority">
+            <option value="balanced">Balanced</option>
+            <option value="quality">Quality</option>
+            <option value="price">Price</option>
+          </select>
+        </label>
+      </div>
+      <label>Preferred brands <input id="brands" type="text" placeholder="For example: Sony, JBL" /></label>
+      <label>Banks of your cards <input id="cards" type="text" placeholder="For example: HDFC, SBI. Never a card number" /></label>
+      <p>Your sizes, for clothes and shoes:</p>
+      <div class="row">
+        <label>Tops <input id="size-tops" type="text" placeholder="M, 40" /></label>
+        <label>Bottoms <input id="size-bottoms" type="text" placeholder="32" /></label>
+        <label>Shoes <input id="size-shoes" type="text" placeholder="8" /></label>
+      </div>
+    </details>
+
+    <details id="tracked" hidden>
+      <summary></summary>
+      <ul></ul>
+      <button id="check" type="button">Check prices now</button>
+    </details>
+
+    <main id="steps" aria-live="polite">
+      <section id="examples">
+        <p>Open a product page and press:</p>
+        <button type="button" class="main">Should I buy this?</button>
+        <p>Or ask something else:</p>
+        <button type="button">Is the deal on this page real?</button>
+        <button type="button">Tell me when this gets cheaper.</button>
+        <button type="button">Find me the best noise cancelling headphones under ₹20,000, and tell me where to buy them.</button>
+      </section>
+    </main>
+
+    <form id="ask">
+      <p id="status" role="status"></p>
+      <textarea id="question" rows="2" placeholder="What are you thinking of buying?" aria-label="Question"></textarea>
+      <div class="row">
+        <label title="Sends the same question to the same model without any tools"><input id="plain" type="checkbox" /> No tools (plain LLM)</label>
+        <button id="send" type="submit">Run</button>
+      </div>
+    </form>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

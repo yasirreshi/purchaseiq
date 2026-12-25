@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sony WH-1000XM5 Wireless Headphones | DealBazaar (demo shop)</title>
+    <meta property="og:site_name" content="DealBazaar (demo)" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org", "@type": "Product",
+        "name": "Sony WH-1000XM5 Wireless Noise Cancelling Headphones (Black)",
+        "brand": { "@type": "Brand", "name": "Sony" },
+        "aggregateRating": { "@type": "AggregateRating", "ratingValue": 4.9, "ratingCount": 212 },
+        "offers": { "@type": "Offer", "price": 24999, "priceCurrency": "INR", "availability": "https://schema.org/InStock" }
+      }
+    </script>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1d2329; background: #fff; }
+      .about { padding: 8px 24px; background: #fff4d6; font-size: 14px; }
+      header { padding: 14px 24px; border-bottom: 1px solid #dde2e7; font-size: 22px; font-weight: 700; }
+      main { display: grid; grid-template-columns: 300px 1fr; gap: 32px; max-width: 960px; padding: 28px 24px; }
+      .photo { display: grid; place-items: center; height: 300px; border-radius: 12px; background: #eef1f4; font-size: 110px; }
+      h1 { margin: 0; font-size: 24px; line-height: 1.3; }
+      .price { font-size: 34px; font-weight: 700; }
+      .mrp { color: #6b7580; text-decoration: line-through; }
+      .urgent { padding: 10px 14px; border-radius: 8px; background: #fde8e6; color: #a11a10; font-weight: 600; }
+      #clock { font-variant-numeric: tabular-nums; }
+      ul { padding-left: 20px; }
+    </style>
+  </head>
+  <body>
+    <div class="about">Demo shop for testing PurchaseIQ. It is not a real store. Its countdown and stock message are fake on purpose.</div>
+    <header>DealBazaar</header>
+    <main>
+      <div class="photo" aria-hidden="true">🎧</div>
+      <div>
+        <h1>Sony WH-1000XM5 Wireless Noise Cancelling Headphones (Black)</h1>
+        <p>4.9 (212 Ratings)</p>
+        <p><span class="price">₹24,999</span> <span class="mrp">₹49,999</span> 50% off</p>
+        <div class="urgent">
+          Hurry! This deal ends in <span id="clock">10:00</span><br />
+          <span id="stock">Only 3 left</span>
+        </div>
+        <ul>
+          <li>Sold by: QuickGadgets Hub</li>
+          <li>EMI: ₹2,399 x 12 m</li>
+          <li>Delivery fee ₹199</li>
+          <li>This product is non-returnable</li>
+          <li>1 year warranty</li>
+        </ul>
+      </div>
+    </main>
+    <script>
+      // The tricks: every visit starts the same 10 minutes again, and the stock number is random.
+      const end = Date.now() + 10 * 60 * 1000;
+      const tick = () => {
+        const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+        document.getElementById('clock').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      };
+      tick();
+      setInterval(tick, 1000);
+      document.getElementById('stock').textContent = `Only ${2 + Math.floor(Math.random() * 7)} left`;
+    </script>
+  </body>
+</html>

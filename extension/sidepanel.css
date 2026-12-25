@@ -1,0 +1,118 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #16191d);
+  --soft: light-dark(#f3f5f7, #20252b);
+  --line: light-dark(#d9dee4, #353c45);
+  --text: light-dark(#1b2127, #e8ebee);
+  --muted: light-dark(#586370, #9ca7b3);
+  --accent: light-dark(#0b57a4, #7db8f2);
+  --good: light-dark(#1a7f37, #5fca7e);
+  --bad: light-dark(#c0271b, #ff8f85);
+  --caution: light-dark(#8a5a00, #f0b849);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
+
+header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+h1 { flex: 1; margin: 0; font-size: 16px; }
+
+button, input, select, textarea { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+button { cursor: pointer; }
+button:hover { background: var(--soft); }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+a { color: var(--accent); }
+
+#settings, #tracked { padding: 8px 14px; border-bottom: 1px solid var(--line); }
+#settings summary, #tracked summary { cursor: pointer; color: var(--muted); }
+#settings label { display: block; margin-top: 8px; }
+#settings input, #settings select { display: block; width: 100%; }
+#settings p { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+
+main { flex: 1; overflow-y: auto; padding: 14px; }
+#examples p { margin: 0 0 8px; color: var(--muted); }
+#examples .main, .main:hover { padding: 10px; background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; text-align: center; margin-bottom: 14px; }
+#examples button { display: block; width: 100%; margin-bottom: 8px; text-align: left; }
+
+#settings .row { gap: 10px; }
+#settings .row label { flex: 1; min-width: 0; }
+
+#tracked ul { margin: 8px 0; padding: 0; list-style: none; max-height: 240px; overflow: auto; }
+#tracked li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+#tracked li.low div { color: var(--good); font-weight: 600; }
+#tracked li button { margin-top: 4px; padding: 2px 8px; font-size: 12px; }
+
+/* The decision card: the verdict first, the evidence in sections that open */
+.decision { --colour: var(--muted); margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-top: 5px solid var(--colour); border-radius: 8px; }
+.decision p { margin: 4px 0; font-size: 13px; }
+.decision .verdict { margin: 0; color: var(--colour); font-size: 21px; font-weight: 700; line-height: 1.25; }
+.decision .pick { font-size: 16px; }
+.decision .pick b { font-size: 21px; }
+.decision .because { font-size: 14px; }
+.decision .product, .decision .by { color: var(--muted); }
+.decision .by { font-size: 12px; }
+.decision details { border-top: 1px solid var(--line); padding: 6px 0; font-size: 13px; }
+.decision summary { cursor: pointer; font-weight: 600; }
+.decision summary small { color: var(--muted); font-weight: 400; }
+.decision details p { margin: 6px 0; }
+.decision ul.chips { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 8px 0; }
+.decision .chips li { align-items: center; gap: 5px; padding: 1px 0; font-size: 12px; }
+.decision .chips .mark { width: 15px; height: 15px; margin: 0; font-size: 10px; line-height: 15px; }
+.decision small.proof { display: block; color: var(--muted); }
+.confirmed { --colour: var(--good); }
+.exaggerated { --colour: var(--caution); }
+.contradicted { --colour: var(--bad); }
+li.unverified, li.agree { --colour: var(--muted); }
+.decision .warn { color: var(--bad); }
+.decision .evidence { margin-top: 8px; font-weight: 600; }
+.decision ul { margin: 4px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.decision li { display: flex; gap: 8px; padding: 3px 0; }
+.decision li b { display: inline; }
+.mark { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--colour); color: var(--bg); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
+.good { --colour: var(--good); }
+.caution { --colour: var(--caution); }
+.bad { --colour: var(--bad); }
+li.unknown { --colour: var(--muted); }
+.decision small a { color: var(--muted); white-space: nowrap; }
+.decision .firmness { font-weight: 600; color: var(--good); }
+.decision .firmness.close { color: var(--caution); }
+.decision ul.change { padding-left: 18px; list-style: disc; }
+.decision ul.change li { display: list-item; }
+.alike { display: flex; gap: 8px; padding: 6px 0; font-size: 13px; }
+.alike img { width: 64px; height: 86px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.decision .row { justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+.run + .run { margin-top: 22px; padding-top: 16px; border-top: 2px solid var(--line); }
+.run h2 { margin: 18px 0 0; font-size: 14px; }
+
+/* One style per kind of step */
+.step { overflow-wrap: anywhere; }
+.question { margin: 4px 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--accent); color: var(--bg); }
+.query { margin-top: 16px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.thinking { margin: 4px 0; color: var(--muted); font-size: 12px; white-space: pre-wrap; }
+.thinking summary { cursor: pointer; }
+.reason { margin: 6px 0; font-style: italic; }
+.check, .note { margin-top: 12px; padding: 6px 10px; border-left: 3px solid var(--caution); font-size: 13px; }
+.tool_call { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px 6px 0 0; background: var(--soft); }
+.tool_call b { display: block; font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+code, pre { font: 12px/1.45 ui-monospace, Consolas, monospace; }
+.tool_result { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 6px 6px; padding: 6px 10px; }
+.tool_result::before { content: 'Result'; font-size: 12px; font-weight: 600; color: var(--good); }
+.tool_result.failed::before { content: 'Error, sent back to the LLM'; color: var(--bad); }
+.tool_result pre { margin: 2px 0 0; max-height: 170px; overflow: auto; white-space: pre-wrap; }
+table { width: 100%; margin: 6px 0; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.concerns { color: var(--bad); font-size: 12px; }
+.answer { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); white-space: pre-wrap; }
+/* The card comes from the tools; this text is the LLM's own explanation of it. */
+.answer::before { content: 'Explained by the AI, checked against the evidence'; display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.answer.plain::before { content: 'Answer without tools'; }
+.error { margin-top: 12px; padding: 10px 12px; border: 2px solid var(--bad); border-radius: 8px; }
+
+#ask { padding: 10px 14px; border-top: 1px solid var(--line); }
+#status.offline { color: var(--bad); }
+#status { margin: 0 0 6px; min-height: 18px; font-size: 12px; color: var(--muted); }
+textarea { width: 100%; resize: vertical; }
+.row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+#send { background: var(--accent); color: var(--bg); border-color: var(--accent); padding: 5px 18px; }

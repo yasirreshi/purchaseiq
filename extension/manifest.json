@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "PurchaseIQ",
+  "version": "4.0.0",
+  "description": "An AI agent that investigates a purchase: proves it is the same item, compares stores, decides with evidence, and tracks the price.",
+  "minimum_chrome_version": "123",
+  "permissions": ["activeTab", "alarms", "notifications", "scripting", "sidePanel", "storage"],
+  "host_permissions": [
+    "https://*.amazon.in/*",
+    "https://*.flipkart.com/*",
+    "https://*.vijaysales.com/*",
+    "https://*.tatacliq.com/*",
+    "https://*.myntra.com/*",
+    "https://*.nykaafashion.com/*",
+    "https://*.media-amazon.com/*",
+    "https://*.flixcart.com/*",
+    "https://*.myntassets.com/*",
+    "https://*.nykaa.com/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Investigate this purchase" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

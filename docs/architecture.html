@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!-- The source of architecture.png. To change the picture: edit this file, open it in Chrome and take a screenshot of the page. The script at the end only draws the arrows. -->
+<html lang="en"><head><meta charset="utf-8"><title>PurchaseIQ: how one question becomes a decision</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1080px; position: relative; padding: 22px 24px 26px; background: #fff; color: #1f2328; font: 15.5px/1.36 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 29px; line-height: 1.2; } h1 + p { font-size: 17px; margin-top: 5px; color: #32383f; }
+  h2 { font-size: 20px; margin: 24px 0 10px; } h2 small { font-size: 15.5px; font-weight: 400; color: #59636e; margin-left: 8px; }
+  code { font: 14px Consolas, monospace; }
+  .chrome { --line: #047857; --fill: #d1fae5; --pale: #f1fcf7; } .python { --line: #1d4ed8; --fill: #dbeafe; --pale: #f5f8ff; }
+  .llm { --line: #b45309; --fill: #fde68a; --pale: #fffaeb; } .out { --line: #6e7781; --fill: #e8eaed; --pale: #f6f7f8; }
+
+  /* 1. the parts */
+  .parts { display: grid; grid-template-columns: 124px 262px 262px 1fr; column-gap: 56px; row-gap: 0; position: relative; padding-top: 34px; }
+  .parts .mine { position: absolute; left: 152px; top: 0; width: 635px; height: 196px; border: 1.5px dashed #8c959f; border-radius: 14px; }
+  .parts .mine span { position: absolute; left: 14px; top: 5px; font-weight: 600; color: #59636e; font-size: 14.5px; }
+  .part { border: 1.5px solid var(--line); border-radius: 10px; background: var(--fill); padding: 9px 12px; font-size: 15px; height: 148px; }
+  .part b { display: block; font-size: 17.5px; } .part i { font-style: normal; font-weight: 600; } .part p { margin-top: 3px; }
+  .shops { grid-column: 1 / 3; margin-top: 46px; font-size: 15px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--fill); padding: 8px 14px; }
+
+  /* 2. the steps */
+  .flow { padding: 0 34px 0 46px; position: relative; }
+  .cols, .step { display: grid; grid-template-columns: 158px 1fr 188px 190px; column-gap: 14px; }
+  .cols { font-size: 14.5px; font-weight: 600; color: #59636e; padding: 0 14px 5px 0; } .cols span:first-child { padding-left: 14px; }
+  .step { border: 1.5px solid var(--line); border-radius: 11px; background: var(--pale); padding-right: 14px; margin-bottom: 25px; }
+  .step > * { padding: 9px 0; }
+  .name { background: var(--fill); border-radius: 9px 0 0 9px; padding: 10px 8px 10px 14px; display: flex; flex-direction: column; justify-content: center; }
+  .name b { font-size: 19px; line-height: 1.2; } .name small { font-size: 14px; margin-top: 3px; color: #32383f; }
+  .n { flex: none; width: 27px; height: 27px; border-radius: 50%; background: #1f2328; color: #fff; font-size: 14.5px; font-weight: 700; display: grid; place-items: center; margin-bottom: 5px; }
+  .where { font-size: 14.5px; line-height: 1.42; } .where code { display: block; font-weight: 700; font-size: 14.5px; }
+  .ex { font-size: 14.5px; color: #32383f; border-left: 1.5px dotted #b6bdc5; padding-left: 12px !important; margin: 0; }
+  .wide { grid-column: 2 / -1; padding-top: 0 !important; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; } .step.big .name { grid-row: 1 / 3; }
+  .wide div { background: #fff; border: 1px solid #93b4f5; border-radius: 7px; padding: 4px 9px 5px; font-size: 14.5px; line-height: 1.3; } .wide code { display: block; font-weight: 700; color: #1e3a8a; } .wide b { display: block; } .wide b + code { font-weight: 400; }
+  .loop { position: absolute; left: 0; right: 0; background: #f0f1f3; border-radius: 14px; z-index: -1; }
+  .looptext { padding: 11px 0 9px 104px; font-size: 16px; }
+  .between { font-size: 14.5px; color: #32383f; position: absolute; background: #f0f1f3; padding: 0 5px; line-height: 20px; white-space: nowrap; }
+  .verdicts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; } .verdicts span { font-weight: 700; font-size: 13px; border: 1.5px solid #047857; border-radius: 12px; padding: 1px 8px; background: #fff; }
+
+  /* 3. the rest */
+  .rest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px 14px; font-size: 14.5px; } .rest div { border: 1px solid #d0d7de; border-radius: 8px; padding: 6px 11px 7px; } .rest code { display: block; font-weight: 700; }
+  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+</style></head><body>
+
+<h1>PurchaseIQ: how one question becomes a decision</h1>
+<p><b>Gemini</b> chooses each step. <b>Python</b> runs it, calculates and decides. A small <b>Chrome extension</b> reads the store pages.</p>
+
+<h2>The parts, and where they run</h2>
+<div class="parts" id="parts">
+  <div class="mine"><span>On your computer</span></div>
+  <div class="part out" id="you"><b>You</b><p>ask on a product page, decide, and buy</p></div>
+  <div class="part chrome" id="ext"><b>Chrome extension</b><i>Eyes and hands.</i> Shows the panel, reads pages, watches prices<p>JavaScript, Chrome side panel<br><code>extension/</code></p></div>
+  <div class="part python" id="py"><b>Python server</b><i>All the thinking.</i> Agent loop, nine tools, rules and verdict<p>FastAPI, asyncio, NumPy<br><code>purchaseiq/</code></p></div>
+  <div class="part llm" id="ai"><b>Gemini, the LLM</b><i>Chooses and explains.</i> Runs at Google<p>3.5 Flash-Lite, google-genai SDK</p></div>
+  <div class="shops out" id="shops"><b>Live store pages:</b> Amazon, Flipkart, Vijay Sales, Tata CLiQ, Myntra, Nykaa Fashion. In any other shop: the page you have open</div>
+  <div class="shops out" id="rdap" style="grid-column:3 / -1"><b>rdap.org:</b> the public register of websites. A shop that is only a few months old is a warning sign</div>
+</div>
+
+<h2>The flow of one question, step by step</h2>
+<div class="flow" id="flow">
+  <div class="cols"><span>Step, and who does it</span><span>What happens</span><span>Where in the code</span><span style="padding-left:14px">Example: log 2, a real run</span></div>
+
+  <div class="step chrome" id="s1"><div class="name"><span class="n">1</span><b>Ask</b><small>Chrome extension</small></div>
+    <div>You open a product page and ask “Should I buy this?”. The side panel sends the question to Python, with your budget, cards and sizes.</div>
+    <div class="where"><code>sidepanel.js</code>sends it over a WebSocket to <code>server.py</code></div>
+    <div class="ex">Sony WH-1000XM5 headphones on Flipkart, “26% off”</div></div>
+
+  <div class="loop" id="loop"></div>
+  <div class="looptext" id="looptext"><b>The agent loop:</b> steps 2 to 7 repeat until there is enough evidence, with at most 18 LLM queries</div>
+
+  <div class="step python" id="s2"><div class="name"><span class="n">2</span><b>Remember</b><small>Python</small></div>
+    <div>Every query sends the whole conversation: all questions, replies, tool calls and results so far. This is the agent's memory, because the LLM keeps nothing itself.</div>
+    <div class="where"><code>agent.py</code><span>run_agent(), a loop of our own, without a framework</span></div>
+    <div class="ex">Query 1 sends 1 message. Query 8 sends 15</div></div>
+
+  <div class="step llm" id="s3"><div class="name"><span class="n">3</span><b>Reason</b><small>Gemini</small></div>
+    <div>Gemini reads the conversation and the descriptions of the nine tools. It says what it wants to find out and asks for tools, or it answers. No order of steps is fixed in the code.</div>
+    <div class="where"><code>llm.py</code>one query, with retries <code>agent.py</code>the instructions</div>
+    <div class="ex">“I will check other stores …, read customer reviews, …, test the deal”</div></div>
+
+  <div class="step python big" id="s4"><div class="name"><span class="n">4</span><b>Act</b><small>Python: nine tools</small></div>
+    <div>Python checks the input of every call, and runs all calls of this turn at the same time. A wrong call comes back as an error that says what to fix.</div>
+    <div class="where"><code>tools.py</code>run_tool(), and one function for each tool</div>
+    <div class="ex">Query 2 leads to five tool calls at once</div>
+    <div class="wide">
+      <div><code>read_product</code>Price, seller, offers of a page</div><div><code>search_store</code>The same model in four stores</div><div><code>find_same_item</code>The same clothes elsewhere</div>
+      <div><code>read_reviews</code>What buyers praise and criticise</div><div><code>check_retailer</code>Seller, returns, age of website</div><div><code>test_deal</code>Is the discount real?</div>
+      <div><code>calculate_cost</code>Fees, offers, interest of an EMI</div><div><code>rank_options</code>Scores and the decision</div><div><code>track_price</code>Watch a price and alert you</div>
+    </div></div>
+
+  <div class="step chrome" id="s5"><div class="name"><span class="n">5</span><b>Read</b><small>Chrome extension</small></div>
+    <div>A tool that needs a page asks the extension. It opens the page in a background tab, waits until it is complete, reads the facts and closes the tab. Four tabs at most.</div>
+    <div class="where"><code>browser.py</code>asks for a page <code>browser.js, page.js</code>open and read it</div>
+    <div class="ex">Flipkart: ₹25,989, plus a fee of ₹149. Amazon: ₹23,499</div></div>
+
+  <div class="step python big" id="s6"><div class="name"><span class="n">6</span><b>Judge</b><small>Python: rules</small></div>
+    <div>Plain code judges the facts, never the LLM. So the same facts always give the same result, and that can be tested.</div>
+    <div class="where"><code>listings.py</code>keeps every offer that was found</div>
+    <div class="ex">“26% off” is really 10% more than other listings cost</div>
+    <div class="wide">
+      <div><b>Is it the same item?</b><code>match.py, photo.py</code></div><div><b>What do you really pay?</b><code>prices.py, calc.py</code></div><div><b>Is the deal real?</b><code>calc.py</code></div>
+      <div><b>Is the product good?</b><code>quality.py</code></div><div><b>How strong is the evidence?</b><code>evidence.py</code></div><div><b>Which verdict?</b><code>decision.py</code></div>
+    </div></div>
+
+  <div class="step python" id="s7"><div class="name"><span class="n">7</span><b>Observe</b><small>Python</small></div>
+    <div>The results join the conversation: facts, an error, or “Not final yet” with the check that is missing. Then Gemini is asked again, and can correct its plan.</div>
+    <div class="where"><code>agent.py</code>adds the results <code>tools.py</code>names the next step</div>
+    <div class="ex">“Not final yet”: four sellers were not checked. The agent checks them</div></div>
+
+  <div id="gap" style="height:46px"></div>
+
+  <div class="step python" id="s8"><div class="name"><span class="n">8</span><b>Check</b><small>Python</small></div>
+    <div>Is the evidence complete? Is every amount from a tool? Are the verdict and the store right? Any praise without a source? If something is wrong, the answer goes back, at most twice.</div>
+    <div class="where"><code>answer.py</code>objection_to() returns what is wrong</div>
+    <div class="ex">Nothing to correct here. In log 1, “established seller” was refused</div></div>
+
+  <div class="step chrome" id="s9"><div class="name"><span class="n">9</span><b>Show</b><small>Chrome extension</small></div>
+    <div>You see one of five verdicts from the rules, the source of every check, and all steps of the agent. You decide, because it can never buy.
+      <div class="verdicts"><span>BUY</span><span>BUY ELSEWHERE</span><span>WAIT</span><span>AVOID</span><span>INSUFFICIENT EVIDENCE</span></div></div>
+    <div class="where"><code>sidepanel.js</code>shows the card and each step <code>log.py</code>saves the log</div>
+    <div class="ex"><b>BUY ELSEWHERE</b><br>₹2,639 cheaper at Amazon</div></div>
+
+  <div class="step chrome" id="s10" style="margin-bottom:0"><div class="name"><span class="n">10</span><b>Keep watching</b><small>Chrome extension</small></div>
+    <div>If you want, the extension checks the price every 6 hours while Chrome is open, and alerts you. This needs neither Gemini nor Python.</div>
+    <div class="where"><code>track.js</code>started by track_price or by a button</div>
+    <div class="ex">Log 7: “Tell me when it drops to ₹22,000 at Amazon”</div></div>
+</div>
+
+<h2>The rest of the project</h2>
+<div class="rest">
+  <div><code>start.bat, start.sh, run.py</code>Set everything up and start the server</div><div><code>stores.py, money.py</code>The six stores, and how amounts are written</div><div><code>manifest.json, background.js</code>Permissions, the icon and the timer</div>
+  <div><code>demo/</code>A dishonest shop, to try the agent on</div><div><code>logs/</code>Seven recorded runs, step by step</div><div><code>tests/</code>Tests with a fake Gemini and fake stores</div>
+</div>
+
+<script>
+{
+  const at = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; };
+  const paths = [], path = (d, kind = '') => paths.push(`<path d="${d}" class="${kind}"/>`);
+  const text = (html, x, y, extra = '') => document.body.insertAdjacentHTML('beforeend', `<div class="between" style="left:${x}px;top:${y}px;${extra}">${html}</div>`);
+  const [you, ext, py, ai, shops, rdap, flow] = ['you', 'ext', 'py', 'ai', 'shops', 'rdap', 'flow'].map(at), s = Array.from({ length: 11 }, (_, i) => i ? at(`s${i}`) : null);
+
+  // the parts
+  const mid = ext.y;
+  path(`M${you.r + 3} ${mid}H${ext.l - 3}`, 'both'); path(`M${ext.r + 3} ${mid}H${py.l - 3}`, 'both'); path(`M${py.r + 3} ${mid}H${ai.l - 3}`, 'both'); path(`M${ext.x} ${ext.b + 3}V${shops.t - 3}`, 'both'); path(`M${py.x} ${py.b + 3}V${rdap.t - 3}`, 'both');
+  const small = 'background:none;padding:0;font-size:13.5px;line-height:16px;text-align:center;';
+  text('Web-<br>Socket', ext.r + 5, mid - 40, small + 'width:46px'); text('HTTPS', py.r + 7, mid - 24, small + 'background:#fff;padding:0 2px');
+  text('opens and reads pages', ext.x + 10, ext.b + 20, 'background:#fff'); text('asks for the age of a shop', py.x + 10, py.b + 20, 'background:#fff');
+
+  // the loop: a grey area behind steps 2 to 7
+  const loop = document.getElementById('loop'), top = at('looptext').t - flow.t;
+  Object.assign(loop.style, { top: `${top}px`, height: `${s[7].b - flow.t - top + 34}px` });
+
+  // down the middle
+  const x = s[2].l + 92;
+  path(`M${x} ${s[1].b}V${s[2].t - 2}`);
+  for (const i of [2, 3, 4, 5, 6]) path(`M${x} ${s[i].b}V${s[i + 1].t - 2}`);
+  for (const i of [8, 9]) path(`M${x} ${s[i].b}V${s[i + 1].t - 2}`, i === 9 ? 'maybe' : '');
+  text('the conversation and the tool list', x + 12, s[2].b + 3); text('<b>tool calls</b>', x + 12, s[3].b + 3); text('“read these pages”', x + 12, s[4].b + 3); text('prices, sellers, offers, reviews', x + 12, s[5].b + 3); text('findings, scores, a verdict or what is missing', x + 12, s[6].b + 3);
+  text('fine', x + 12, s[8].b + 3, 'background:#fff'); text('only if you want', x + 12, s[9].b + 3, 'background:#fff');
+
+  // 7 back to 2, 8 back to 2, 3 on to 8
+  const left = s[2].l, right = s[2].r;
+  path(`M${left} ${s[7].y}H${left - 18}V${s[2].y + 12}H${left - 2}`, 'thick');
+  path(`M${left} ${s[8].y}H${left - 36}V${s[2].y - 14}H${left - 2}`, 'warn');
+  path(`M${right} ${s[3].y}H${right + 19}V${s[8].y}H${right + 2}`, 'thick');
+  text('<b>next query</b>', left + 8, s[7].b + 6); text('<b>an answer</b>, no more tool calls', right - 226, s[7].b + 6, 'width:232px;text-align:right');
+  text('not fine: back with the reason', left - 26, s[8].t - 26, 'background:#fff;color:#b42318');
+
+  const size = document.body.getBoundingClientRect(), head = (id, colour) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${colour}" stroke="none"/></marker>`;
+  document.body.insertAdjacentHTML('beforeend', `<svg width="${size.width}" height="${size.height}" fill="none" stroke="#32383f" stroke-width="2">
+    <defs>${head('a', '#32383f')}${head('w', '#b42318')}</defs>
+    <style>path[class] { marker-end: url(#a); } .both { marker-start: url(#a); } .thick { stroke-width: 2.8; } .maybe { stroke-dasharray: 5 4; } .warn { stroke: #b42318; stroke-width: 2.4; stroke-dasharray: 7 4; marker-end: url(#w) !important; }</style>
+    ${paths.join('')}</svg>`);
+}
+</script>
+</body></html>
